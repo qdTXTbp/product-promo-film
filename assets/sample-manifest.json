@@ -1,0 +1,56 @@
+{
+  "title": "示例：非真实产品声明",
+  "fps": 30,
+  "width": 1920,
+  "height": 1080,
+  "duration_frames": 450,
+  "claims": [
+    {
+      "id": "C01",
+      "text": "示例功能",
+      "status": "prototype",
+      "evidence": "replace with actual evidence",
+      "label": "概念演示"
+    }
+  ],
+  "shots": [
+    {
+      "id": "S01",
+      "start": 0,
+      "end": 90,
+      "purpose": "hook",
+      "focus": "original motif",
+      "action": "reveal",
+      "easing": "ease-out",
+      "transition": "match cut",
+      "audio": "beat A",
+      "claims": []
+    },
+    {
+      "id": "S02",
+      "start": 90,
+      "end": 360,
+      "purpose": "proof",
+      "focus": "actual UI",
+      "action": "import → result",
+      "easing": "ease-in-out",
+      "transition": "cut",
+      "audio": "phrase B",
+      "claims": [
+        "C01"
+      ]
+    },
+    {
+      "id": "S03",
+      "start": 360,
+      "end": 450,
+      "purpose": "CTA",
+      "focus": "brand mark",
+      "action": "hold",
+      "easing": "none",
+      "transition": "end",
+      "audio": "resolve",
+      "claims": []
+    }
+  ]
+}

@@ -1,0 +1,40 @@
+# Render & quality gate
+
+## Choose renderer by actual job
+- Remotion: React-based compositing / typography / product UI / screen footage and frame-level timelines. Use its [official skills](https://www.remotion.dev/docs/agents/skills) and [frame-based basics](https://www.remotion.dev/docs/basics) if available; pin compatible versions, check license and available renderer. Do not use time-running CSS animation independent of frame; preload fonts and assets; render in parallel only if deterministic.
+- HyperFrames: HTML-based UI/motion scenes; [official docs](https://hyperframes.heygen.com/introduction), [motion lesson](https://hyperframes.heygen.com/lessons/motion-and-finish). Inspect installed version/CLI help; don't assume API signatures. Define timeline time explicitly, small module per shot and scroll/seek determinism.
+- Blender or Three.js: real spatial scene, materials/light and natural depth. [Blender manual](https://docs.blender.org/manual/en/latest/advanced/command_line/render.html); use installed version. Render image sequence, not a single fragile long encode. Cheap test frames, representative complex shot, then final renderer. Scientific angles/geometry need independent validation. Do not use 3D to solve simple 2D text problems.
+- FFmpeg/ffprobe: crop, resample, exact trims, mix, encode/mux and inspect. Local tool only; never write over original clips. Choose engine based on real available tools, licenses, runtime and video needs. If already using one framework, maintain it unless result demonstrably improves.
+
+## Shot design contract
+Use final canvas dimensions, safe zones, typefaces, palette aliases and grid. For 1080p typical title 64–110 px, labels 28–44 px, end-card CTA 34–50 px, but validate actual Chinese glyph size/mobile preview. Prefer 1–2 type families and 2–3 semantic weights. Keep critical copy ≥5% from edges, more for platform overlays; avoid text over complex background. 9:16 needs re-layout, not crop. For reading: stable shot ≥1.5–2 s depending text density, keep actual UI crop near frontal and legible. UI hit, outcome and title should not fight for attention.
+A motion cue contains: start/end frame, focal object, spatial/scale values, ease curve, camera origin/target, hold, transition into next shot. Use gentle deceleration for settling, small purposeful overshoot (e.g. 1.04–1.10 scale on a playful object, 1.00 on scientific UI), staged entry 2–5 frames apart at 30 fps, a quick directional smear only for high-speed movement. Numbers are starting points, not axioms. Avoid cuts or motion blur over technical copy. Establish rhythm at scene level then tune details. Build first with flat colors and correct staging; add depth/material afterward. Do not add random particles, oversharpening, heavy grain, chromatic aberration or repeated generic zooms to compensate poor design.
+
+## Timeline, audio and color
+Define frames [start,end) at integer fps (30 default, 60 for verified high-motion/music footage); 50 s × 30 fps = 1500 frames, indices 0..1499. For each frame, use f/fps; don't use clock.now or mutable random state. Set stable seeds. Hold last frame intentionally, never append black. VFR source normalize carefully with duration/audio preservation; actual sync markers test at beginning and near end. Ensure source video frame picking is explicit and seekable. Motion blur via deterministic subframe sampling only if it improves view; never smear scientific content. Use final output sRGB/Rec.709 conventions consistently, check decoded export not just compositor.
+Map real beats from waveform/DAW/MIDI, confirm manually: fixed tempo beat times = t0 + n*60/BPM only if actual constant; variable tempo needs MIDI tempo map or manual markers. Store milliseconds/frame mapping and rounding; on hard accents aim within 1 frame of visual contact when intended, otherwise make deliberate exceptions. Make original cues or licensed music; keep music/sfx/voice stems separate and balance. Lead with intelligible sound, no unnecessary click sounds. Aim a coherent web mix (starting target -14 to -16 LUFS integrated, peak <= -1 dBTP if measuring; adjust to platform/content, dialogue clearly intelligible), not hard universal rule. If no listening access report only measured facts. Never claim hearing based solely on waveform or ASR. Verify no clipping, silence, wrong channel, unwanted tail, volume jumps, stutter and drift.
+ 
+## Review loop
+1. Collect style frames, thumbnail, small/mobile preview. At least opening, one product proof, climax, end card. Fix obvious design failures before full render.
+2. Low-cost animatic and one hero test; review actual playback with sound and muted, slow/step on transitions. Use contact sheet of each shot start/middle/end plus cuts ±2 frames, every 0.5–1 s if possible. Contact sheet is not sufficient to validate movement.
+3. Full draft render; actual decode, critical frames and audio, verify feature against app. Separate objective checks from subjective notes. Use two alternative concept comps or two visual systems when useful, blind-label A/B. Evaluate only after identical brief and output settings.
+4. Annotate review by timestamp/frame, severity (P0 blocks, P1 meaningful, P2 polish), specific observation, fix and re-check. Preserve good shots unless change affects them. Render affected scene and integration boundary; full regression final. If human playback not possible, say what was not verified. 
+5. Final media: MP4 H.264 high-quality CRF (e.g. 17–20), yuv420p, AAC 192–320 kb/s, faststart, 1080p 30/60fps for typical web. Avoid guessing exact platform specs; verify current target if asked. Optional lossless/ProRes master if requested, actual color and decoded readability. Encode audio and frame sequence with explicit fps; check no missing/duplicated frames, end-card hold, stream durations and start timestamps. 
+6. Keep editable project, all required assets/licenses, source-capture version, install/build/render instructions and hashes; include thumbnail/subtitle if desired. No automatic publication.
+
+## 100-point review rubric
+- 20 Story & product truth: clear hook, real audience need, feature evidence and truthful CTA; no “list of menus.”
+- 20 Composition & typography: readable hierarchy, focal scale, useful negative space, consistent text, mobile clarity, no clipping or bad crop.
+- 20 Motion & transitions: meaning, timing, easing, continuity, stable holds, correct cursor/physics; no drift or visual corruption.
+- 15 Audio/rhythm: accurate hits/voice, clear mix, original/licensed, proper pauses, sound-off understanding.
+- 15 Identity & visual craft: original coherent concept, product-derived palette/materials/layout, tasteful depth.
+- 10 Technical delivery: correct duration/fps/codec, deterministic render, data privacy, repeatable/editable source, verified output.
+Gate: ≥85 and no P0. Score each dimension independently and justify with timecoded evidence. A missing audio track if requested, false feature claim, unsupported benchmark data, wrong scientific figures/labels, clipped text/CTA, ghost/blank frame, material A/V desync, unsafe rights/privacy, lost source/reproducibility or broken decode is P0. For a planning-only task, don't fabricate scores; evaluate only what exists. For subjective quality, get user/human review if available. Test: a viewer who has never used the product can state what it does and one benefit within 12 s, without sound.
+
+## Suggested commands (check executable path and installed version)
+`ffprobe -v error -show_format -show_streams -of json output.mp4`
+`ffmpeg -v error -xerror -i output.mp4 -f null -` (decode error check)
+`ffmpeg -i output.mp4 -af loudnorm=I=-15:TP=-1:LRA=11:print_format=json -f null -` (measure, not automatic corrective mastering)
+`ffmpeg -i output.mp4 -vf "fps=1/2,scale=320:-1,tile=5x4" contact-%02d.png` (representative sampling; separately inspect cuts)
+`python scripts/check_promo.py project/manifest.json --media project/output.mp4 --decode` checks metadata, timeline and decode; not quality judgment.
+
